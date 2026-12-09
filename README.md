@@ -4,7 +4,7 @@
 하루에 하나, 배운 것을 **닉네임 + 한 줄(140자)** 로 남기고 모두의 기록을 최신순으로 보는 익명 TIL(Today I Learned) 게시판입니다.
 로그인 없이 쓰되, 글을 쓸 때 정한 **수정 비밀번호**(bcrypt 해시로 저장)가 맞을 때만 수정·삭제할 수 있습니다.
 
-- 배포 URL: **(배포 후 기입 — 예: `https://<프로젝트>.vercel.app`)**
+- 배포 URL: **https://test-vercel-five-lime.vercel.app**
 - 기획: [IDEA.md](IDEA.md) · 작업 절차: [업무지침서.md](업무지침서.md)
 
 ## 기술 스택
