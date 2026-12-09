@@ -88,7 +88,7 @@ export default function PostEditor({ post }: { post: TilPost }) {
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        maxLength={PASSWORD_MAX}
+        maxLength={PASSWORD_MAX * 2}
         placeholder="글을 쓸 때 정한 비밀번호"
         autoComplete="current-password"
         className={inputClass}
@@ -117,7 +117,7 @@ export default function PostEditor({ post }: { post: TilPost }) {
           <input
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            maxLength={NICKNAME_MAX}
+            maxLength={NICKNAME_MAX * 2}
             className={inputClass}
           />
         </label>

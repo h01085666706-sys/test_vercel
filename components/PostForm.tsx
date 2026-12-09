@@ -55,7 +55,7 @@ export default function PostForm() {
             name="nickname"
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            maxLength={NICKNAME_MAX}
+            maxLength={NICKNAME_MAX * 2}
             placeholder={`최대 ${NICKNAME_MAX}자`}
             autoComplete="nickname"
             className={inputClass}
@@ -68,7 +68,7 @@ export default function PostForm() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            maxLength={PASSWORD_MAX}
+            maxLength={PASSWORD_MAX * 2}
             placeholder={`${PASSWORD_MIN}자 이상 (수정·삭제할 때 필요)`}
             autoComplete="new-password"
             className={inputClass}
