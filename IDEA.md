@@ -24,8 +24,14 @@
 3. 삭제 없음 (익명 서비스 단순화)
 4. 모바일 대응 반응형
 
+### v2 (기말 프로젝트 확장)
+1. 화면과 분리된 REST API (`/api/posts`, `/api/posts/[id]`: GET·POST·PATCH·DELETE)
+2. 수정 비밀번호(4자 이상, bcrypt 해시 저장)가 맞을 때만 수정·삭제
+3. 글 상세 화면 `/posts/[id]`에서 수정·삭제
+4. anon 키는 테이블 직접 쓰기 불가 — 비밀번호를 확인하는 DB 함수만 실행 (service_role 미사용)
+
 ## 5. 제외 (v2 이후)
-로그인, 좋아요, 태그, 검색, 관리자 삭제
+로그인, 좋아요, 태그, 검색, 관리자 삭제 (작성자 비밀번호 삭제는 v2에서 구현)
 
 ## 6. 기술 스택
 - Next.js (App Router) + TypeScript + Tailwind CSS

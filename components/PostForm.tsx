@@ -1,68 +1,82 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { createPost } from "@/app/actions";
-import {
-  CONTENT_MAX,
-  NICKNAME_MAX,
-  countChars,
-  type CreatePostState,
-} from "@/lib/types";
+import { useRouter } from "next/navigation";
+import ContentField from "@/components/ContentField";
+import { callApi } from "@/lib/apiClient";
+import { NICKNAME_MAX, PASSWORD_MAX, PASSWORD_MIN, type TilPost } from "@/lib/types";
+import { checkContent, checkNickname, checkPassword } from "@/lib/validation";
 
-const initialState: CreatePostState = { ok: false, message: "" };
+type FormState = { ok: boolean; message: string };
+
+const initialState: FormState = { ok: false, message: "" };
+
+const inputClass =
+  "rounded-lg border border-zinc-300 px-3 py-2 text-base focus:border-zinc-900 focus:outline-none";
 
 export default function PostForm() {
+  const router = useRouter();
   const [nickname, setNickname] = useState("");
   const [content, setContent] = useState("");
+  const [password, setPassword] = useState("");
 
   const [state, formAction, pending] = useActionState(
-    async (prevState: CreatePostState, formData: FormData) => {
-      const result = await createPost(prevState, formData);
-      // 닉네임은 다음 글에도 쓰도록 남기고 내용만 비운다.
-      if (result.ok) setContent("");
-      return result;
+    async (_prev: FormState, formData: FormData): Promise<FormState> => {
+      // 서버(API)에서도 똑같이 검증하지만, 미리 걸러 왕복을 줄인다.
+      const checkedNickname = checkNickname(formData.get("nickname"));
+      if (!checkedNickname.ok) return { ok: false, message: checkedNickname.error };
+      const checkedContent = checkContent(formData.get("content"));
+      if (!checkedContent.ok) return { ok: false, message: checkedContent.error };
+      const checkedPassword = checkPassword(formData.get("password"));
+      if (!checkedPassword.ok) return { ok: false, message: checkedPassword.error };
+
+      const result = await callApi<TilPost>("/api/posts", "POST", {
+        nickname: checkedNickname.value,
+        content: checkedContent.value,
+        password: checkedPassword.value,
+      });
+      if (!result.ok) return { ok: false, message: result.error };
+
+      // 닉네임은 다음 글에도 쓰도록 남기고 내용·비밀번호만 비운다.
+      setContent("");
+      setPassword("");
+      router.refresh();
+      return { ok: true, message: "기록했어요!" };
     },
     initialState,
   );
 
-  const contentLength = countChars(content);
-
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium text-zinc-700">닉네임</span>
-        <input
-          name="nickname"
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          maxLength={NICKNAME_MAX}
-          placeholder={`최대 ${NICKNAME_MAX}자`}
-          autoComplete="nickname"
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-base focus:border-zinc-900 focus:outline-none"
-        />
-      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-zinc-700">닉네임</span>
+          <input
+            name="nickname"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            maxLength={NICKNAME_MAX}
+            placeholder={`최대 ${NICKNAME_MAX}자`}
+            autoComplete="nickname"
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-zinc-700">수정 비밀번호</span>
+          <input
+            name="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            maxLength={PASSWORD_MAX}
+            placeholder={`${PASSWORD_MIN}자 이상 (수정·삭제할 때 필요)`}
+            autoComplete="new-password"
+            className={inputClass}
+          />
+        </label>
+      </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="flex justify-between text-sm font-medium text-zinc-700">
-          오늘 배운 것
-          <span
-            className={
-              contentLength > CONTENT_MAX ? "text-red-600" : "text-zinc-400"
-            }
-          >
-            {contentLength}/{CONTENT_MAX}
-          </span>
-        </span>
-        <textarea
-          name="content"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          maxLength={CONTENT_MAX * 2}
-          rows={3}
-          placeholder="오늘 배운 것을 한 줄로 남겨 보세요"
-          className="resize-none rounded-lg border border-zinc-300 px-3 py-2 text-base focus:border-zinc-900 focus:outline-none"
-        />
-      </label>
+      <ContentField value={content} onChange={setContent} />
 
       <div className="flex flex-wrap items-center gap-3">
         <button
