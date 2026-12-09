@@ -20,8 +20,9 @@ function reject<T>(error: string): Checked<T> {
 // DB까지 보내면 500이 되므로 여기서 400으로 걸러낸다.
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
 const CONTROL_CHARS_EXCEPT_NEWLINE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
-const LONE_SURROGATE =
-  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+// u 플래그는 코드 포인트 단위로 읽어 짝이 맞는 서로게이트(이모지)는 건너뛰고 짝 없는 것만 잡는다.
+// lookbehind를 쓰지 않아 구형 Safari에서도 파싱된다.
+const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
 const INVALID_CHARS = "사용할 수 없는 문자가 들어 있어요.";
 
 function hasInvalidChars(value: string, allowNewline: boolean): boolean {
